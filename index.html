@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MeatWorld | Minecraft Server 1.16.5</title>
+    <style>
+        /* Базовые стили и шрифты */
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght=400;600;700;900&display=swap');
+        
+        :root {
+            --main-bg: #ffffff;
+            --secondary-bg: #f8f9fa;
+            --text-dark: #1a1a1a;
+            --text-light: #6c757d;
+            --accent: #ff6600;
+            --accent-hover: #e65c00;
+            --border-color: #e9ecef;
+            --danger: #dc3545;
+            --success: #28a745;
+            --phantom-color: #4a00a8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        body {
+            background-color: var(--main-bg);
+            color: var(--text-dark);
+            overflow-x: hidden;
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* Шапка сайта */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 50px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(5px);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+        }
+
+        .logo {
+            font-weight: 900;
+            font-size: 24px;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+        }
+
+        .logo span {
+            color: var(--text-dark);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 25px;
+        }
+
+        .nav-links a {
+            font-weight: 700;
+            transition: 0.3s;
+            text-transform: uppercase;
+            font-size: 14px;
+            color: var(--text-dark);
+            cursor: pointer;
+            padding: 5px 0;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--accent);
+        }
+
+        /* Система страниц */
+        .page {
+            display: none; 
+            flex-grow: 1;
+            padding-top: 80px; 
+        }
+
+        .page.active-page {
+            display: block; 
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+            padding: 60px 20px;
+        }
+
+        /* --- ГЛАВНАЯ СТРАНИЦА --- */
+        .hero {
+            height: calc(100vh - 80px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: radial-gradient(circle at center, rgba(255, 102, 0, 0.08) 0%, rgba(255,255,255,1) 70%);
+        }
+
+        .hero h1 { font-size: 72px; font-weight: 900; text-transform: uppercase; margin-bottom: 15px; }
+        .hero h1 span { color: var(--accent); }
+        .hero p { font-size: 19px; color: var(--text-light); margin-bottom: 40px; max-width: 650px; }
+
+        .ip-box {
+            background: var(--accent);
+            color: #fff;
+            padding: 18px 35px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 18px;
+            transition: 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 10px 25px rgba(255, 102, 0, 0.25);
+        }
+
+        .ip-box:hover { background: var(--text-dark); transform: translateY(-2px); }
+        .ip-hint { font-size: 13px; color: var(--text-light); margin-top: 12px; }
+
+        .social-section { background-color: var(--secondary-bg); padding: 80px 20px; }
+        .section-title { text-align: center; font-size: 36px; font-weight: 900; text-transform: uppercase; margin-bottom: 50px; }
+        .section-title span { color: var(--accent); }
+
+        .social-cards { display: flex; justify-content: center; gap: 25px; flex-wrap: wrap; max-width: 1200px; margin: 0 auto; }
+        .card { background: #fff; padding: 40px 30px; border-radius: 20px; width: 350px; border: 1px solid var(--border-color); text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.01); transition: 0.3s; }
+        .card:hover { transform: translateY(-5px); border-color: var(--accent); box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+        .card-icon { font-size: 45px; margin-bottom: 15px; }
+        .card h3 { font-size: 24px; margin-bottom: 15px; }
+        .card p { color: var(--text-light); font-size: 14px; margin-bottom: 25px; min-height: 66px;}
+
+        .btn { display: inline-block; padding: 12px 30px; border-radius: 50px; font-weight: 700; font-size: 14px; color: #fff; transition: 0.3s; text-align: center;}
+        .btn-discord { background: #5865F2; }
+        .btn-discord:hover { background: #4752c4; }
+        .btn-telegram { background: #0088cc; }
+        .btn-telegram:hover { background: #0077b5; }
+        .btn-youtube { background: #FF0000; }
+        .btn-youtube:hover { background: #cc0000; }
+
+        /* --- СТРАНИЦА ПРАВИЛ --- */
+        .page-title-area { text-align: center; margin-bottom: 30px; }
+        .page-title-area h2 { font-size: 46px; font-weight: 900; text-transform: uppercase; }
+        .page-title-area h2 span { color: var(--accent); }
+
+        .warning-banner { background-color: #fff3cd; border-left: 5px solid var(--accent); color: #856404; padding: 20px; border-radius: 4px; font-weight: 700; font-size: 16px; margin-top: 20px; text-align: center; }
+        .rule-block { background: var(--secondary-bg); border: 1px solid var(--border-color); border-radius: 15px; padding: 35px; margin-bottom: 30px; }
+        .rule-block h3 { font-size: 22px; color: var(--accent); text-transform: uppercase; margin-bottom: 25px; border-bottom: 2px solid var(--border-color); padding-bottom: 10px; }
+        .rule-row { margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px dashed var(--border-color); }
+        .rule-row:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+        .rule-text { font-size: 16px; color: var(--text-dark); }
+        .rule-text strong { font-weight: 700; }
+        
+        .rule-punishment { display: inline-block; background: rgba(220, 53, 69, 0.1); color: var(--danger); padding: 4px 12px; border-radius: 4px; font-size: 13px; font-weight: 700; margin-top: 8px; border: 1px solid rgba(220, 53, 69, 0.2); }
+        .rule-punishment.allowed { background: rgba(40, 167, 69, 0.1); color: #28a745; border-color: rgba(40, 167, 69, 0.2); }
+
+        /* --- СТРАНИЦА ДОНАТА --- */
+        .donate-grid {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+
+        .donate-card {
+            background: var(--secondary-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            width: 280px;
+            padding: 30px 20px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .donate-card:hover {
+            transform: translateY(-7px);
+            border-color: var(--accent);
+            box-shadow: 0 15px 30px rgba(255, 102, 0, 0.1);
+            background: #fff;
+        }
+
+        .donate-card.phantom {
+            border: 2px solid var(--phantom-color);
+            background: #fafafa;
+            box-shadow: 0 10px 25px rgba(74, 0, 168, 0.08);
+        }
+
+        .donate-card.phantom::before {
+            content: 'ТОП';
+            position: absolute;
+            top: 15px;
+            right: -30px;
+            background: var(--phantom-color);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 30px;
+            transform: rotate(45deg);
+        }
+
+        .donate-card.phantom h3 { color: var(--phantom-color); }
+        .donate-card.phantom .donate-price { color: var(--phantom-color); }
+
+        .donate-card h3 {
+            font-size: 22px;
+            font-weight: 900;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            color: var(--text-dark);
+            letter-spacing: 0.5px;
+        }
+
+        .donate-price {
+            font-size: 32px;
+            font-weight: 900;
+            color: var(--accent);
+            margin-bottom: 20px;
+        }
+
+        .donate-price span { font-size: 16px; font-weight: 600; color: var(--text-light); }
+        
+        .old-price {
+            font-size: 14px;
+            text-decoration: line-through;
+            color: var(--text-light);
+            font-weight: 600;
+            margin-bottom: -5px;
+            display: block;
+        }
+
+        .donate-features {
+            list-style: none;
+            text-align: left;
+            margin-bottom: 30px;
+            font-size: 13px;
+            color: var(--text-dark);
+        }
+
+        .donate-features li { margin-bottom: 8px; position: relative; padding-left: 20px; }
+
+        .donate-features li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--success);
+            font-weight: 700;
+        }
+
+        .donate-card.phantom .donate-features li::before { color: var(--phantom-color); }
+
+        .btn-buy { background: var(--text-dark); width: 100%; border-radius: 10px; padding: 12px; font-weight: 700; }
+        .donate-card:hover .btn-buy { background: var(--accent); }
+        .donate-card.phantom:hover .btn-buy { background: var(--phantom-color); }
+        .btn-buy:hover { background: var(--accent-hover) !important; }
+
+        /* Подвал */
+        footer {
+            background: var(--text-dark);
+            color: #888;
+            text-align: center;
+            padding: 30px 20px;
+            font-size: 14px;
+            margin-top: auto;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            header { padding: 15px 20px; }
+            .nav-links { gap: 15px; }
+            .hero h1 { font-size: 44px; }
+            .hero p { font-size: 16px; }
+            .donate-card { width: 100%; }
+            .card { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo" onclick="switchPage('home')">Meat<span>World</span></div>
+        <nav class="nav-links">
+            <a id="nav-home" class="active" onclick="switchPage('home')">Главная</a>
+            <a id="nav-donate" onclick="switchPage('donate')">Донат</a>
+            <a id="nav-rules" onclick="switchPage('rules')">Правила</a>
+        </nav>
+    </header>
+
+    <div id="page-home" class="page active-page">
+        <div class="hero">
+            <h1>Meat<span>World</span></h1>
+            <p>Твой новый дом в Minecraft <b>1.16.5</b>. Классический сервер, где твоя база — это твоя крепость. Проект находится на стадии БЕТА-ТЕСТИРОВАНИЯ.</p>
+            
+            <div class="ip-box" onclick="copyIP('play.meatworld.ru')">
+                <span id="ipText">IP: play.meatworld.ru</span>
+                <span>📋</span>
+            </div>
+            <div class="ip-hint">Нажми на кнопку, чтобы скопировать адрес сервера</div>
+        </div>
+
+        <div class="social-section">
+            <h2 class="section-title">Наши <span>соцсети</span></h2>
+            <div class="social-cards">
+                <div class="card">
+                    <div class="card-icon">💬</div>
+                    <h3>Discord Сервер</h3>
+                    <p>Общение, кланы, тикеты в тех. поддержку и вызовы на проверку читов проходят именно здесь.</p>
+                    <a href="https://discord.com/invite/cSTKxr6A3J" target="_blank" class="btn btn-discord">Залететь в Discord</a>
+                </div>
+                <div class="card">
+                    <div class="card-icon">📢</div>
+                    <h3>Telegram Канал</h3>
+                    <p>Важные новости, анонсы ивентов, раздачи промокодов на донат и новости разработки беты.</p>
+                    <a href="https://t.me/MEATW0RLD" target="_blank" class="btn btn-telegram">Войти в Telegram</a>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🎬</div>
+                    <h3>YouTube Канал</h3>
+                    <p>Трейлеры, гайды, обзоры обновлений беты и сочные PvP нарезки от администрации.</p>
+                    <a href="https://youtube.com/@MeatWorld-Play" target="_blank" class="btn btn-youtube">Подписаться</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="page-donate" class="page">
+        <div class="container">
+            <div class="page-title-area">
+                <h2>Магазин <span>Привилегий</span></h2>
+                <p style="color: var(--text-light); margin-top: 10px;">Каноничный шоп в стиле ReallyWorld. Все цены возвращены на исходные позиции.</p>
+            </div>
+
+            <div class="donate-grid">
+                
+                <div class="donate-card">
+                    <div>
+                        <h3>Бог</h3>
+                        <div class="donate-price">50 <span>₽</span></div>
+                        <ul class="donate-features">
+                            <li>Префикс <span style="color:#ff5555;">[Бог]</span> + Меню <b>/prefix</b></li>
+                            <li>Полет без ограничений: <b>/fly</b></li>
+                            <li>Управление временем: <b>/day, /night</b></li>
+                            <li>Управление погодой: <b>/sun, /rain</b></li>
+                            <li>Выдача доната игрокам: <b>/grant</b></li>
+                            <li>Эксклюзивные киты: <b>/kit god, /kit pluspro</b></li>
+                            <li>Множитель денег: <b>x6 за убийства</b></li>
+                            <li>Лимиты: <b>999+ приватов и /sethome</b></li>
+                            <li>Аукцион: до <b>999 предметов</b> одновременно</li>
+                            <li>Гарантированный приоритетный вход</li>
+                        </ul>
+                    </div>
+                    <a href="#" target="_blank" class="btn btn-buy">Купить</a>
+                </div>
+
+                <div class="donate-card">
+                    <div>
+                        <h3>Кобра</h3>
+                        <div class="donate-price">150 <span>₽</span></div>
+                        <ul class="donate-features">
+                            <li>Префикс <span style="color:#22aa22; font-weight: bold;">[COBRA]</span> в чате и Tab</li>
+                            <li>Все возможности Бога (+)</li>
+                            <li>Дополнительный набор: <b>/kit cobra</b></li>
+                            <li>Починить вещь в руке: <b>/repair</b></li>
+                            <li>Узнать инвентарь игрока: <b>/invsee</b></li>
+                            <li>Видеть онлайн региона: <b>/near</b></li>
+                            <li>Доступ к кастомным сферам и шарам</li>
+                        </ul>
+                    </div>
+                    <a href="#" target="_blank" class="btn btn-buy">Купить</a>
+                </div>
+
+                <div class="donate-card">
+                    <div>
+                        <h3>Пегас</h3>
+                        <div class="donate-price">250 <span>₽</span></div>
+                        <ul class="donate-features">
+                            <li>Префикс <span style="color:#ffff55;">[Пегас]</span> + Меню <b>/prefix</b></li>
+                            <li>Все возможности Кобры (+)</li>
+                            <li>Уникальный набор: <b>/kit pegas</b></li>
+                            <li>Второй Мега-Набор: <b>/kit pluspro</b></li>
+                            <li>Полет без ограничений: <b>/fly</b></li>
+                            <li>Погода/Время: <b>/day, /night, /sun, /rain</b></li>
+                            <li>Выдача доната игрокам: <b>/grant</b></li>
+                            <li>Множитель экономики: <b>x6 монет</b></li>
+                            <li>Лимиты: <b>999+ РГ, Хомов и мест на Ауке</b></li>
+                            <li>Починка всей брони: <b>/repair all</b></li>
+                        </ul>
+                    </div>
+                    <a href="#" target="_blank" class="btn btn-buy">Купить</a>
+                </div>
+
+                <div class="donate-card">
+                    <div>
+                        <h3>Вампир</h3>
+                        <div class="donate-price">350 <span>₽</span></div>
+                        <ul class="donate-features">
+                            <li>Префикс <span style="color:#800000; font-weight: bold;">[VAMPIRE]</span> в чате и табе</li>
+                            <li>Топовый набор стилистики вампиров: <b>/kit vampire</b></li>
+                            <li>Дополнительный Мега-Набор: <b>/kit pluspro</b></li>
+                            <li>Свободный полет по карте: <b>/fly</b></li>
+                            <li>Управление временем: <b>/day / /night</b></li>
+                            <li>Управление погодой: <b>/sun / /rain</b></li>
+                            <li>Экономика: умножение монет <b>x6</b></li>
+                            <li>Максимальные приваты: <b>999+ регионов</b></li>
+                            <li>Сотни точек дома: <b>999+ /sethome</b></li>
+                            <li>Торговля: <b>999 слотов</b> на аукционе</li>
+                            <li>Функция выдачи доната: <b>/grant</b></li>
+                            <li>Меню кастомизации: <b>/prefix</b></li>
+                            <li>Гарантированный <b>приоритетный вход</b> без очереди</li>
+                        </ul>
+                    </div>
+                    <a href="#" target="_blank" class="btn btn-buy">Купить</a>
+                </div>
+
+                <div class="donate-card" style="border: 1px solid #28a745;">
+                    <div>
+                        <h3>Д. Модер</h3>
+                        <span class="old-price">1999 ₽</span>
+                        <div class="donate-price" style="color: #28a745;">999 <span>₽ <small style="color: #28a745; font-size:12px; font-weight:900;">(-50%)</small></span></div>
+                        <ul class="donate-features">
+                            <li>Префикс <span style="color:#55ffff;">[Д.Модер]</span></li>
+                            <li><b>Модерирование чата и игроков:</b></li>
+                            <li>Выдавать мут нарушителям: <b>/mute</b></li>
+                            <li>Кикать мешающих игроков: <b>/kick</b></li>
+                            <li>Затыкать игроков на срок: <b>/tempmute</b></li>
+                            <li><b>Читерский функционал и троллинг:</b></li>
+                            <li>Режим полной невидимости: <b>/vanish (/v)</b></li>
+                            <li>Моментальное ТП к любому: <b>/tp [ник]</b></li>
+                            <li>Просмотр инвентаря онлайн: <b>/invsee</b></li>
+                            <li>Удар молнией ради фана: <b>/smite</b></li>
+                            <li><b>Передвижение и контроль мира:</b></li>
+                            <li>Свободный полет по режимам: <b>/fly</b></li>
+                            <li>Мгновенный отхил и сытость: <b>/heal, /feed</b></li>
+                            <li>Изменение времени суток: <b>/day, /night</b></li>
+                            <li><b>Уникальные ресурсы и лимиты:</b></li>
+                            <li>Топовый набор: <b>/kit dmoder (/kit moder)</b><br><small>(Незеритка, сферы, талисманы CakeWorld)</small></li>
+                            <li>Увеличенные лимиты на приваты, дома и аукцион</li>
+                            <li>Приоритетный вход на забитые сервера CakeWorld</li>
+                        </ul>
+                    </div>
+                    <a href="#" target="_blank" class="btn btn-buy" style="background: #28a745;">Купить</a>
+                </div>
+
+                <div class="donate-card">
+                    <div>
+                        <h3>Д. Ст. Модер</h3>
+                        <div class="donate-price">2199 <span>₽</span></div>
+                        <ul class="donate-features">
+                            <li>Префикс <span style="color:#ff55ff;">[Д.Ст.Модер]</span></li>
+                            <li><b>Возможности Д. Модера (+)</b></li>
+                            <li>Абсолютное право разбана: <b>/unban</b></li>
+                            <li>Блокировка навсегда: <b>/ban</b></li>
+                            <li>Жёсткий бан по сети: <b>/banip</b></li>
+                            <li>Полный иммунитет к любым проверкам</li>
+                            <li>Принудительное управление чужим РГ</li>
+                            <li>Главенствующий кит: <b>/kit stmoder</b></li>
+                            <li>Бонус: от +8к до +24к на баланс</li>
+                        </ul>
+                    </div>
+                    <a href="#" target="_blank" class="btn btn-buy">Купить</a>
+                </div>
+
+                <!-- ТОП КАРТОЧКА Д. АДМИНА С ОРИГИНАЛЬНОЙ ЦЕНОЙ -->
+                <div class="donate-card phantom">
+                    <div>
+                        <h3>Д. Админ</h3>
+                        <div class="donate-price">3499 <span>₽</span></div>
+                        <ul class="donate-features">
+                            <li>Префикс <span style="color:#4a00a8; font-weight: bold;">[Д.Админ]</span></li>
+                            <li>Разрывной топ-набор администратора: <b>/kit admin</b></li>
+                            <li>Полный доступ ко всем командам донатеров</li>
+                            <li>Бесконечные приват-регионы для создания баз</li>
+                            <li>Бесконечные точки дома (/home) по всей карте</li>
+                            <li>Моментальный телепорт к месту смерти: <b>/back</b></li>
+                            <li>Полная невидимость и скрытие из списка игроков (/tab)</li>
+                        </ul>
+                    </div>
+                    <a href="#" target="_blank" class="btn btn-buy">Купить</a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div id="page-rules" class="page">
+        <div class="container">
+            <div class="page-title-area">
+                <h2>Правила <span>MeatWorld</span></h2>
+                <div class="warning-banner">
+                    ⚠️ НЕЗНАНИЕ ПРАВИЛ НЕ ОСВОБОЖДАЕТ ВАС ОТ ОТВЕТСТВЕННОСТИ!
+                </div>
+            </div>
+
+            <div class="rule-block">
+                <h3>1. Общие Положения и Геймплей</h3>
+                <div class="rule-row">
+                    <div class="rule-text"><strong>1.1. Защита построек (Гриферство запрещено):</strong> Категорически запрещено разрушать чужие базы, приваты, заливать дома лавой/водой или сжигать их. На сервере запрещён гриф построек. Мы ценим ваши старания!</div>
+                    <div class="rule-punishment">Наказание: Бан от 7 до 14 дней + Откат ущерба</div>
+                </div>
+                <div class="rule-row">
+                    <div class="rule-text"><strong>1.2. PvP-процесс:</strong> Разрешено убивать игроков в открытом мире, караулить около регионов, заманивать в ловушки и обманывать при торговле на ресурсы.</div>
+                    <div class="rule-punishment allowed">Разрешено игровым процессом</div>
+                </div>
+                <div class="rule-row">
+                    <div class="rule-text"><strong>1.3. Безопасность аккаунта:</strong> Игрок сам несёт полную ответственность за надёжность своего пароля и сохранность вещей. Ресурсы, утерянные при честном PvP или взломе из-за простого пароля, не возвращаются.</div>
+                    <div class="rule-punishment allowed">Ответственность игрока</div>
+                </div>
+                <div class="rule-row">
+                    <div class="rule-text"><strong>1.4. Нагрузка на сервер (Лаг-машины):</strong> Строительство механизмов, ферм или построек, которые намеренно нагружают систему, вызывают падение TPS или краш сервера.</div>
+                    <div class="rule-punishment">Наказание: Снос постройки + Бан от 3 до 7 дней (повторно — бан на 50 дней)</div>
+                </div>
+            </div>
+
+            <div class="rule-block">
+                <h3>2. Правила Общения (Чат и Соцсети)</h3>
+                <div class="rule-row">
+                    <div class="rule-text"><strong>2.1. Спам, флуд и капс:</strong> Запрещено засорять глобальный чат одинаковыми сообщениями, организовывать массовый флуд или писать строки сплошными заглавными буквами.</div>
+                    <div class="rule-punishment">Наказание: Мут от 15 до 60 минут</div>
+                </div>
+                <div class="rule-row">
+                    <div class="rule-text"><strong>2.2. Оскорбление родных и рознь:</strong> Прямые или скрытые оскорбления родителей/членов семьи, а также разжигание межнациональной и религиозной розни в чате.</div>
+                    <div class="rule-punishment">Наказание: Мут от 5 часов до 2 дней / Бан на 3 дня при грубых нарушениях</div>
+                </div>
+                <div class="rule-row">
+                    <div class="rule-text"><strong>2.3. Администрация сервера:</strong> Запрещены прямые оскорбления создателей, модераторов или хелперов, клевета на персонал и намеренное введение администрации в заблуждение.</div>
+                    <div class="rule-punishment">Наказание: Мут от 3 часов до Бана на 3 дня</div>
+                </div>
+                <div class="rule-row">
+                    <div class="rule-text"><strong>2.4. Реклама ресурсов:</strong> Запрещён пиар сторонних серверов Minecraft, левых сайтов, Discord-серверов или каналов, никак не связанных с проектом MeatWorld.</div>
+                    <div class="rule-punishment">Наказание: Перманентный бан (Навсегда)</div>
+                </div>
+            </div>
+
+            <div class="rule-block">
+                <h3>3. Модификации, читы и проверки</h3>
+                <div class="rule-row">
+                    <div class="rule-text"><strong>3.1. Использование чит-клиентов:</strong> Использование любого стороннего ПО, дающего нечестное преимущество над игроками (KillAura, Fly, X-Ray, AutoTotem, SpeedHack, HitBoxes и др.).</div>
+                    <div class="rule-punishment">Наказание: Жесткий бан на 50 дней по IP и никнейму</div>
+                </div>
+                <div class="rule-row">
+                    <div class="rule-text"><strong>3.2. Чистосердечное признание:</strong> Если вас вызвали на проверку читов модераторы (или до её официального начала) и вы самостоятельно, честно сознались в использовании софта.</div>
+                    <div class="rule-punishment allowed">Смягчение наказания: Снижение бана до 40 дней</div>
+                </div>
+                <div class="rule-row">
+                    <div class="rule-text"><strong>3.3. Отказ / Уход от проверки:</strong> Если вы отказываетесь предоставить файлы для проверки (Discord/AnyDesk), затягиваете время проверки, чистите историю ПК прямо во время неё или просто выходите из игры.</div>
+                    <div class="rule-punishment">Наказание: Приравнивается к сокрытию читов — Бан на 50 дней</div>
+                </div>
+                <div class="rule-row">
+                    <div class="rule-text"><strong>3.4. Соучастие с читером:</strong> Нахождение в одной тиме, клане или на одной базе с читером. Если вы знали, что ваш тиммейт использует софт, пользовались его помощью в PvP и не сообщили администрации.</div>
+                    <div class="rule-punishment">Наказание: Бан всей тимы/соклановцев на срок от 14 до 30 дней</div>
+                </div>
+                <div class="rule-row">
+                    <div class="rule-text"><strong>3.5. Баги и дюпы (Стадия Бета-Теста):</strong> Использование любых уязвимостей ядра, плагинов или ошибок игры для получения дюпанных вещей или нелегального прохода в чужие приваты.</div>
+                    <div class="rule-punishment">Наказание: Полное обнуление аккаунта + Бан на 50 дней</div>
+                </div>
+            </div>
+
+            <div class="rule-block">
+                <h3>4. Правила для Персонала (Модераторы / Хелперы)</h3>
+                <div class="rule-row">
+                    <div class="rule-text"><strong>4.1. Превышение должностных полномочий:</strong> Запрещено использовать админ-права в личных целях для помощи себе или друзьям в обычном выживании, PvP и экономике. Никакого блата!</div>
+                    <div class="rule-punishment">Наказание: Мгновенное снятие с должности + ЧС проекта без права возврата</div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <footer>
+        &copy; 2026 MeatWorld Project. Все права защищены. Стадия Beta-Test.
+    </footer>
+
+    <script>
+        function switchPage(pageId) {
+            document.getElementById('page-home').classList.remove('active-page');
+            document.getElementById('page-donate').classList.remove('active-page');
+            document.getElementById('page-rules').classList.remove('active-page');
+            
+            document.getElementById('nav-home').classList.remove('active');
+            document.getElementById('nav-donate').classList.remove('active');
+            document.getElementById('nav-rules').classList.remove('active');
+            
+            document.getElementById('page-' + pageId).classList.add('active-page');
+            document.getElementById('nav-' + pageId).classList.add('active');
+            
+            window.scrollTo(0, 0);
+        }
+
+        function copyIP(ip) {
+            navigator.clipboard.writeText(ip).then(() => {
+                const ipText = document.getElementById('ipText');
+                const originalText = ipText.innerText;
+                
+                ipText.innerText = 'IP скопирован в буфер!';
+                setTimeout(() => {
+                    ipText.innerText = originalText;
+                }, 2000);
+            }).catch(err => {
+                alert('IP адрес сервера: ' + ip);
+            });
+        }
+    </script>
+</body>
+</html>
